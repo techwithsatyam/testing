@@ -19,21 +19,23 @@
   </style>
 </head>
 <body>
+  
   <div class="bar">
-    <a id="dl" href="deck.pptx" download>⬇ Download deck.pptx</a>
+    <a href="deck.pptx" download>⬇ Download deck.pptx</a>
   </div>
 
   <iframe id="frame" allowfullscreen></iframe>
 
   <script>
-    // 1. Point directly to the raw file on GitHub. 
-    // This bypasses GitHub Pages redirects and works better with Microsoft.
+    // We are using the raw GitHub URL because Google requires a direct link to the file
     const rawPptxUrl = 'https://raw.githubusercontent.com/techwithsatyam/testing/main/deck.pptx';
 
-    // 2. Add a "cache buster" (?v=1) to force Microsoft to fetch it fresh
-    const viewerUrl = 'https://view.officeapps.live.com/op/embed.aspx?src=' + 
-                      encodeURIComponent(rawPptxUrl + '?v=1');
+    // Generate the Google Docs Viewer link
+    const viewerUrl = 'https://docs.google.com/viewer?url=' + 
+                      encodeURIComponent(rawPptxUrl) + 
+                      '&embedded=true';
 
+    // Load it into the iframe
     document.getElementById('frame').src = viewerUrl;
   </script>
 </body>
