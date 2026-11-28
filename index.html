@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Presentation</title>
+
+  <style>
+    html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
+
+    #frame {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      border: 0;
+    }
+
+    /* Optional floating toolbar – delete this block + the .bar markup to hide it */
+    .bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 8px 18px;
+      background: rgba(0, 0, 0, .55);
+      backdrop-filter: blur(6px);
+      border-radius: 999px;
+      color: #eee;
+      font: 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      opacity: .35;
+      transition: opacity .25s;
+      z-index: 10;
+    }
+    .bar:hover { opacity: 1; }
+    .bar a {
+      color: #6cf;
+      text-decoration: none;
+    }
+    .bar a:hover { text-decoration: underline; }
+
+    /* Fallback if Office viewer fails */
+    #fallback {
+      display: none;
+      position: fixed; inset: 0;
+      align-items: center; justify-content: center;
+      flex-direction: column; gap: 16px;
+      color: #ddd; font: 16px system-ui, sans-serif;
+      text-align: center; padding: 24px;
+    }
+    #fallback a { color: #6cf; }
+    #fallback.show { display: flex; }
+
+    /* Hide the iframe if fallback is showing */
+    #fallback.show ~ #frame { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Optional download bar -->
+  <div class="bar">
+    <a id="dl" href="deck.pptx" download>⬇ Download deck.pptx</a>
+  </div>
+
+  <!-- Shown only if the Office viewer cannot load -->
+  <div id="fallback">
+    <p>The Office viewer couldn’t load the presentation.</p>
+    <p><a id="rawLink" href="deck.pptx">Download the .pptx and open it in PowerPoint</a></p>
+  </div>
+
+  <iframe
+    id="frame"
+    title="Presentation viewer"
+    allowfullscreen
+    allow="fullscreen"
+    referrerpolicy="no-referrer-when-downgrade">
+  </iframe>
+
+  <script>
+    // ---- CONFIG ----
+    const PPTX_FILE = 'deck.pptx';   // change if you rename the file
+
+    // ---- BUILD PUBLIC URL OF THE PPTX ON GITHUB PAGES ----
+    // location.pathname ends with "/" or "/index.html"
+    const base = location.origin + location.pathname.replace(/index\.html?$/i, '');
+    const pptxUrl = new URL(PPTX_FILE, base).href;
+
+    // ---- POINT THE IFRAME AT MICROSOFT'S EMBED ENDPOINT ----
+    const viewerUrl =
+      'https://view.officeapps.live.com/op/embed.aspx?src=' +
+      encodeURIComponent(pptxUrl);
+
+    const frame = document.getElementById('frame');
+    frame.src = viewerUrl;
+
+    // ---- FALLBACK: if the viewer never paints anything after 12s ----
+    // (Microsoft's viewer won't send a load error cross-origin, so we use a timer)
+    const fallback = document.getElementById('fallback');
+    const timer = setTimeout(() => fallback.classList.add('show'), 12000);
+    frame.addEventListener('load', () => clearTimeout(timer));
+
+    // ---- Wire download links ----
+    document.getElementById('dl').href = pptxUrl;
+    document.getElementById('rawLink').href = pptxUrl;
+
+    // ---- Keyboard: F = fullscreen (Office viewer also has its own button) ----
+    document.addEventListener('keydown', e => {
+      if (e.key === 'f' || e.key === 'F') {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      }
+    });
+  </script>
+</body>
+</html>
